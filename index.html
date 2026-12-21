@@ -59,9 +59,9 @@ main{padding:18px 16px calc(110px + var(--safe-b));max-width:1240px;width:100%;m
 .side-foot{margin-top:auto;padding:14px;border:1px dashed var(--line2);border-radius:14px;font-size:12px;color:var(--mute);line-height:1.5}
 .side-foot b{color:var(--ink);font-family:var(--mono);font-size:15px;display:block;margin-top:4px}
 
-.tabbar{position:fixed;left:10px;right:10px;bottom:calc(10px + var(--safe-b));z-index:40;display:grid;grid-template-columns:repeat(5,1fr);
+.tabbar{position:fixed;left:10px;right:10px;bottom:calc(10px + var(--safe-b));z-index:40;display:grid;grid-template-columns:repeat(6,1fr);
   background:rgba(19,23,28,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line2);border-radius:22px;padding:6px}
-.tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;font-size:10px;font-weight:700;color:var(--dim);letter-spacing:.04em;border-radius:16px}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;font-size:9.5px;font-weight:700;color:var(--dim);letter-spacing:.02em;border-radius:16px}
 .tabbar button svg{width:20px;height:20px}
 .tabbar button.on{color:var(--ink)} .tabbar button.on svg{color:var(--win)}
 .tabbar .tb-add{background:var(--win);color:#0a0c0f!important;margin:0 4px}
@@ -395,6 +395,45 @@ body.locked #login{display:grid}
 .side-user{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--panel)}
 .side-user .av{width:30px;height:30px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:17px;color:var(--win);border:1px solid var(--line2)}
 .side-user span{flex:1;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* share */
+body.public .app,body.public .tabbar,body.public #login{display:none!important}
+#public{display:none;position:relative;z-index:1}
+body.public #public{display:block}
+.sh-layout{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1100px){.sh-layout{grid-template-columns:minmax(0,400px) minmax(0,1fr);align-items:start}.sh-prev{position:sticky;top:20px}}
+.sh-ed .f-grid{gap:10px}
+.fld-t{display:flex;align-items:center;gap:8px}
+.fld-t input[type=checkbox]{accent-color:var(--win);width:15px;height:15px}
+.sh-prev .frame{border:1px solid var(--line2);border-radius:24px;overflow:hidden;background:var(--bg)}
+.sh-prev .bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--dim)}
+.sh-prev .bar i{width:9px;height:9px;border-radius:50%;background:var(--panel2);display:inline-block}
+.linkbox{display:flex;gap:8px;margin-top:12px}
+.linkbox input{flex:1;min-width:0;background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:11px 12px;font-family:var(--mono);font-size:12px;color:var(--mute)}
+.pub{max-width:900px;margin:0 auto;padding:28px 18px 50px}
+@media(min-width:700px){.pub{padding:44px 28px 60px}}
+.pub-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:34px}
+.pub-top .brand{margin:0;padding:0}
+.pub-badge{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--win);border:1px solid rgba(200,245,60,.3);background:var(--win-d);padding:6px 10px;border-radius:99px}
+.pub h1{font-family:var(--serif);font-weight:400;font-size:clamp(38px,7vw,64px);line-height:.95;letter-spacing:-.02em}
+.pub h1 em{color:var(--win)}
+.pub .who{color:var(--mute);font-size:14px;margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pub .who b{color:var(--ink)}
+.pub-hero{margin:28px 0 14px;padding:24px 24px 0;display:flex;flex-direction:column}
+.pub-hero .big{font-family:var(--serif);font-size:clamp(64px,15vw,128px);line-height:.85;letter-spacing:-.035em}
+.pub-hero .sub2{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:13px;color:var(--mute)}
+.pub-hero .sub2 b{font-family:var(--mono);font-weight:500;color:var(--ink)}
+.pub-hero .curve{min-height:150px;margin-top:10px;margin-left:-24px;margin-right:-24px}
+.pub-hero.nocurve{padding-bottom:24px}
+.pub-k{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:700px){.pub-k{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pub-k .kpi .v{font-size:clamp(20px,4vw,28px)}
+.pub-note{margin-top:14px;padding:22px}
+.pub-note p{font-family:var(--serif);font-size:clamp(22px,3.6vw,30px);line-height:1.25;font-style:italic}
+.pub-foot{margin-top:30px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--dim);border-top:1px solid var(--line);padding-top:18px}
+.pub-foot a{color:var(--ink);font-weight:700;text-decoration:none;border-bottom:1px solid var(--win)}
+.sh-prev .pub{padding:22px 16px 26px}
+.sh-prev .pub-top{margin-bottom:22px}
 .fade-in{animation:fi .35s ease-out}
 @keyframes fi{from{opacity:0;transform:translateY(6px)}}
 </style>
@@ -412,6 +451,7 @@ body.locked #login{display:grid}
 </div>
 <nav class="tabbar" id="tabbar"></nav>
 <div id="login" class="login"></div>
+<div id="public"></div>
 
 <div class="sheet-wrap" id="sheetWrap"><div class="sheet-bg" data-act="close"></div><div class="sheet" id="sheet"></div></div>
 <div class="lb" id="lb"><img alt=""></div>
@@ -441,6 +481,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');cl
 
 const IC={
  dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l5-5 4 4 8-9"/><path d="M14 7h6v6"/></svg>',
+share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>',
  journal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
  playbook:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>',
  tools:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".5" fill="currentColor"/></svg>',
@@ -515,17 +556,17 @@ function followedPlan(t){const st=stratOf(t.strategyId);const need=st?st.rules.l
 function verdict(s){if(s.n<3)return{txt:'Need data',c:'var(--mute)',bg:'rgba(255,255,255,.06)'};if(s.net>0&&(s.pf??0)>=1.3)return{txt:'Your edge',c:'#0a0c0f',bg:'var(--win)'};if(s.net>0)return{txt:'Promising',c:'var(--win)',bg:'var(--win-d)'};return{txt:'Bleeding',c:'var(--loss)',bg:'var(--loss-d)'}}
 
 /* ============ router ============ */
-const ROUTES=[['dash','Dashboard'],['journal','Journal'],['playbook','Playbook'],['tools','Risk tools'],['settings','Settings']];
+const ROUTES=[['dash','Dashboard'],['journal','Journal'],['share','Share results'],['playbook','Playbook'],['tools','Risk tools'],['settings','Settings']];
 let route='dash', calMonth=null, filt={q:'',strat:'',res:'',side:''};
 function go(r){route=r;location.hash=r;render();window.scrollTo({top:0})}
 function navHtml(){
  $('#sideNav').innerHTML=ROUTES.map(([k,l])=>`<button class="nav-btn ${route===k?'on':''}" data-go="${k}">${IC[k]}${l}</button>`).join('');
- const tb=[['dash','Home'],['journal','Journal'],['new','Log'],['playbook','Playbook'],['tools','Tools']];
+ const tb=[['dash','Home'],['journal','Journal'],['new','Log'],['share','Share'],['playbook','Playbook'],['tools','Tools']];
  $('#tabbar').innerHTML=tb.map(([k,l])=>k==='new'?`<button class="tb-add" data-act="new">${IC.plus}${l}</button>`:`<button class="${route===k||(k==='tools'&&route==='settings')?'on':''}" data-go="${k}">${IC[k]}${l}</button>`).join('');
  const b=balanceNow(),st=+S.settings.startBalance||0;
  $('#sideFoot').innerHTML=`Account balance<b class="${cls(b-st)}">${money(b,false)}</b><span>${sgn(b-st)}${pct(st?Math.abs((b-st)/st*100):0)} since start</span>`+(AUTH?`<div class="side-user"><div class="av">${esc((AUTH.user||'?')[0])}</div><span>${esc(AUTH.user)}</span><button class="btn sm" data-act="logout">Log out</button></div>`:'');
 }
-function render(){navHtml();const v=$('#view');v.innerHTML=({dash:viewDash,journal:viewJournal,playbook:viewPlaybook,tools:viewTools,settings:viewSettings}[route]||viewDash)();v.firstElementChild&&v.firstElementChild.classList.add('fade-in');hydrateThumbs()}
+function render(){navHtml();const v=$('#view');v.innerHTML=({dash:viewDash,journal:viewJournal,share:viewShare,playbook:viewPlaybook,tools:viewTools,settings:viewSettings}[route]||viewDash)();v.firstElementChild&&v.firstElementChild.classList.add('fade-in');hydrateThumbs();if(route==='share')updShare()}
 
 /* ============ dashboard ============ */
 function viewDash(){
@@ -1051,7 +1092,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#lb').classLi
  if((e.key==='n'||e.key==='N')&&!document.body.classList.contains('locked')&&!e.metaKey&&!e.ctrlKey&&!$('#sheetWrap').classList.contains('open')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();tradeSheet()}});
 function lb(src){if(!src)return;$('#lb img').src=src;$('#lb').classList.add('open')}
 $('#lb').addEventListener('click',()=>$('#lb').classList.remove('open'));
-window.addEventListener('hashchange',()=>{const r=location.hash.slice(1);if(r&&r!==route&&ROUTES.some(x=>x[0]===r)){closeSheet();route=r;render()}});
+window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#s=')){showPublic();return}if(document.body.classList.contains('public')){location.reload();return}const r=location.hash.slice(1);if(r&&r!==route&&ROUTES.some(x=>x[0]===r)){closeSheet();route=r;render()}});
 
 
 /* ============ login ============ */
@@ -1120,8 +1161,123 @@ document.addEventListener('click',async e=>{
  if(e.target.closest('[data-act="changepw"]'))changePassword();
 });
 
+
+/* ============ share ============ */
+const SH_FIELDS=[
+ ['net','Net P&L','money'],['ret','Return %','pct'],['wr','Win rate %','pct0'],['tr','Total trades','int'],
+ ['w','Wins','int'],['l','Losses','int'],['pf','Profit factor','x'],['ar','Avg R per trade','r'],
+ ['best','Best trade','money'],['dd','Max drawdown %','dd'],['streak','Best win streak','int'],['strat','Top strategy','text']];
+const PERIODS={all:'All time',month:'This month',d30:'Last 30 days',week:'Last 7 days'};
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
+function shareDraft(){
+ if(!S.share){S.share={title:'My trading results',name:S.settings.name,period:'month',periodLabel:'',cur:S.settings.cur,hideUsd:false,showCurve:true,note:'',k:{},curve:[]};fillFromJournal()}
+ return S.share;
+}
+function periodStart(p){const d=new Date();if(p==='month')return new Date(d.getFullYear(),d.getMonth(),1);if(p==='d30')return new Date(d-30*864e5);if(p==='week')return new Date(d-7*864e5);return null}
+function fillFromJournal(){
+ const D=shareDraft(),ps=periodStart(D.period),inP=t=>!ps||new Date(t.date)>=ps;
+ const list=S.trades.filter(inP),before=S.trades.filter(t=>!inP(t));
+ const s=stats(list),startBal=(+S.settings.startBalance||0)+stats(before).net;
+ let bestS=null;S.strategies.forEach(st=>{const x=stats(list.filter(t=>t.strategyId===st.id));if(x.n&&(!bestS||x.net>bestS.net))bestS={name:st.name,net:x.net}});
+ const r2=v=>v==null||!isFinite(v)?'':String(Math.round(v*100)/100);
+ D.k={net:r2(s.net),ret:startBal?r2(s.net/startBal*100):'',wr:s.winRate!=null?String(Math.round(s.winRate)):'',tr:String(s.n),w:String(s.wins),l:String(s.losses),
+  pf:s.pf===Infinity?'':r2(s.pf),ar:r2(s.avgR),best:s.best&&s.best.c.pnl>0?r2(s.best.c.pnl):'',dd:s.maxDD?r2(s.maxDDp):'',streak:s.maxW?String(s.maxW):'',strat:bestS&&bestS.net>0?bestS.name:''};
+ // equity curve relative to period start, max 40 points
+ let c=s.curve.map(p=>p.v-(+S.settings.startBalance||0));const step=Math.max(1,Math.ceil(c.length/40));c=c.filter((_,i)=>i%step===0||i===c.length-1);
+ D.curve=c.map(v=>Math.round(v*100)/100);D.cur=S.settings.cur;D.name=D.name||S.settings.name;
+}
+function shareData(){
+ const D=shareDraft(),k={};
+ SH_FIELDS.forEach(([key,,type])=>{const v=(D.k[key]??'').toString().trim();if(v==='')return;if(D.hideUsd&&type==='money')return;k[key]=v});
+ const o={v:1,t:D.title.trim(),n:D.name.trim(),p:D.periodLabel.trim()||PERIODS[D.period]||'',c:D.cur||'$',k,note:D.note.trim(),d:todayKey()};
+ if(D.showCurve&&D.curve&&D.curve.length>1)o.cv=D.curve;
+ if(D.hideUsd)o.h=1;
+ return o;
+}
+function shareLink(){return location.origin+location.pathname+'#s='+b64e(shareData())}
+function pubHtml(d,preview){
+ const cur=esc(d.c||'$'),k=d.k||{},N=v=>num(v),f2=v=>fmt(N(v)),
+  m=v=>N(v)==null?esc(v):sgn(N(v))+cur+fmt(Math.abs(N(v))),
+  P=(v,dp=1)=>N(v)==null?esc(v):sgn(N(v))+fmt(Math.abs(N(v)),dp)+'%';
+ const heroKey=k.net!=null?'net':k.ret!=null?'ret':null;
+ const heroVal=heroKey==='net'?m(k.net):heroKey==='ret'?P(k.ret):'';
+ const heroCls=heroKey?cls(N(k[heroKey])):'flat';
+ const tiles=[];
+ const T=(l,v,c='',s='')=>tiles.push(`<div class="card kpi"><div class="l">${l}</div><div class="v ${c}">${v}</div>${s?`<div class="s">${s}</div>`:''}</div>`);
+ if(k.wr!=null)T('Win rate',fmt(N(k.wr),0)+'%',N(k.wr)>=50?'pos':'',k.w!=null||k.l!=null?`${esc(k.w??'—')}W · ${esc(k.l??'—')}L`:'');
+ if(k.tr!=null)T('Trades',esc(k.tr));
+ if(k.pf!=null)T('Profit factor',f2(k.pf),N(k.pf)>=1?'pos':'neg');
+ if(k.ar!=null)T('Avg per trade',N(k.ar)==null?esc(k.ar):sgn(N(k.ar))+fmt(Math.abs(N(k.ar)))+'R',cls(N(k.ar)));
+ if(k.best!=null)T('Best trade',m(k.best),'pos');
+ if(k.dd!=null)T('Max drawdown',N(k.dd)==null?esc(k.dd):'−'+fmt(Math.abs(N(k.dd)),1)+'%','neg');
+ if(k.streak!=null)T('Best win streak',esc(k.streak)+' in a row');
+ if(k.wr==null&&(k.w!=null||k.l!=null))T('Wins / losses',`<span class="pos">${esc(k.w??'—')}</span> / <span class="neg">${esc(k.l??'—')}</span>`);
+ const curve=Array.isArray(d.cv)&&d.cv.length>1?curveSvg(d.cv.map(v=>({v:+v||0}))):'';
+ return `<div class="pub">
+  <div class="pub-top"><div class="brand"><div class="logo">e</div><div><b>Edge Ledger</b><small>Trading results</small></div></div><span class="pub-badge">${esc(d.p||'Results')}</span></div>
+  <h1>${esc(d.t||'Trading results')}</h1>
+  <div class="who">${d.n?`by <b>${esc(d.n)}</b> ·`:''} <span>updated ${fmtDate((d.d||todayKey())+'T12:00')}</span></div>
+  ${heroKey||curve?`<div class="card pub-hero ${curve?'':'nocurve'}">
+   ${heroKey?`<div class="eyebrow">${heroKey==='net'?'Net profit':'Return'}</div><div class="big ${heroCls}">${heroVal}</div>
+   <div class="sub2">${heroKey==='net'&&k.ret!=null?`<span>Return <b class="${cls(N(k.ret))}">${P(k.ret)}</b></span>`:''}${k.strat?`<span>Top strategy <b>${esc(k.strat)}</b></span>`:''}</div>`:''}
+   ${curve?`<div class="curve">${curve}</div>`:''}</div>`:''}
+  ${tiles.length?`<div class="pub-k">${tiles.join('')}</div>`:''}
+  ${!heroKey&&k.strat?`<div class="card mt"><div class="l eyebrow">Top strategy</div><div class="serif" style="font-size:30px;margin-top:6px">${esc(k.strat)}</div></div>`:''}
+  ${d.note?`<div class="card pub-note"><div class="eyebrow" style="margin-bottom:10px">Note from ${esc(d.n||'the trader')}</div><p>“${esc(d.note)}”</p></div>`:''}
+  ${!heroKey&&!tiles.length&&!d.note?`<div class="empty"><h2>No numbers yet.</h2><p>Fill in some numbers on the left.</p></div>`:''}
+  <div class="pub-foot"><span>Numbers shared by ${esc(d.n||'the trader')}${d.h?' · amounts hidden, % only':''}.</span>${preview?'<span>Start your own journal →</span>':`<a href="${esc(location.origin+location.pathname)}">Start your own trading journal →</a>`}</div>
+ </div>`;
+}
+function viewShare(){
+ const D=shareDraft();
+ return `<div>${pageHead('Share your <em>results</em>.','Pick the numbers, type them in or fill them from your journal, then send the link to anyone.')}
+ <div class="sh-layout">
+  <div class="card sh-ed"><h3>Your public numbers<button class="btn sm" data-act="shfill">Fill from journal</button></h3>
+   <form id="shf" class="f-grid" onsubmit="return false">
+    <label class="fld f-full"><span>Title</span><input name="title" value="${esc(D.title)}" maxlength="60"></label>
+    <label class="fld"><span>Your name</span><input name="name" value="${esc(D.name)}" maxlength="40"></label>
+    <label class="fld"><span>Period</span><select name="period">${Object.entries(PERIODS).map(([k,v])=>`<option value="${k}" ${D.period===k?'selected':''}>${v}</option>`).join('')}</select></label>
+    <label class="fld f-full"><span>Custom period label <em>(optional)</em></span><input name="periodLabel" value="${esc(D.periodLabel)}" placeholder="e.g. Week 51 · Dec 2026" maxlength="40"></label>
+    ${SH_FIELDS.map(([key,l,type])=>`<label class="fld${type==='text'?' f-full':''}"><span>${esc(l)}${type==='money'?` ${esc(S.settings.cur)}`:''}</span><input class="${type==='text'?'':'num'}" name="k_${key}" ${type==='text'?'':'inputmode="decimal"'} value="${esc(D.k[key]??'')}" placeholder="leave empty to hide"></label>`).join('')}
+    <label class="fld f-full"><span>Message for viewers <em>(optional)</em></span><textarea name="note" maxlength="280" placeholder="e.g. Risking 1% per trade, sticking to my breakout setup.">${esc(D.note)}</textarea></label>
+    <label class="remember f-full"><input type="checkbox" name="showCurve" ${D.showCurve?'checked':''}>Show equity curve (from journal)</label>
+    <label class="remember f-full"><input type="checkbox" name="hideUsd" ${D.hideUsd?'checked':''}>Hide dollar amounts — share % and R only</label>
+   </form>
+   <div class="eyebrow" style="margin:20px 0 4px">Share link</div>
+   <div class="linkbox"><input id="shLink" readonly value=""><button class="btn primary" data-act="shcopy">Copy</button></div>
+   <div class="set-row" style="margin-top:10px"><button class="btn" data-act="shnative">Send…</button><button class="btn" data-act="shopen">Open as friend sees it</button></div>
+   <p class="muted" style="margin-top:12px;font-size:12px">The numbers live inside the link itself. Change a number → copy a new link. Only what you see in the preview is shared — never your trades, screenshots or notes.</p>
+  </div>
+  <div class="sh-prev"><div class="eyebrow" style="margin-bottom:10px">Preview — what your friends see</div><div class="frame"><div class="bar"><i></i><i></i><i></i><span style="margin-left:6px">iankitkeshri.github.io/edge-ledger</span></div><div id="shPrev"></div></div></div>
+ </div></div>`;
+}
+function updShare(){
+ if(!$('#shf'))return;const D=shareDraft(),f=$('#shf');
+ D.title=f.title.value;D.name=f.name.value;D.period=f.period.value;D.periodLabel=f.periodLabel.value;D.note=f.note.value;D.showCurve=f.showCurve.checked;D.hideUsd=f.hideUsd.checked;
+ SH_FIELDS.forEach(([key])=>D.k[key]=f['k_'+key].value);
+ $('#shPrev').innerHTML=pubHtml(shareData(),true);$('#shLink').value=shareLink();
+ clearTimeout(updShare._t);updShare._t=setTimeout(save,400);
+}
+function showPublic(){
+ let d;try{d=b64d(location.hash.slice(3))}catch(e){d=null}
+ document.body.classList.add('public');window.scrollTo(0,0);
+ $('#public').innerHTML=d?pubHtml(d,false):`<div class="pub"><div class="empty"><h2>This link is broken.</h2><p>Ask for a fresh link.</p></div></div>`;
+ if(d&&d.t)document.title=d.t+' — Edge Ledger';
+}
+document.addEventListener('input',e=>{if(e.target.closest('#shf'))updShare()});
+document.addEventListener('change',e=>{if(e.target.closest('#shf')){if(e.target.name==='period'){shareDraft().period=e.target.value;fillFromJournal();render();toast('Filled from journal: '+PERIODS[e.target.value])}else updShare()}});
+document.addEventListener('click',async e=>{
+ const a=e.target.closest('[data-act]');if(!a)return;
+ if(a.dataset.act==='shfill'){updShare();fillFromJournal();await save();render();toast('Numbers filled from your journal')}
+ if(a.dataset.act==='shcopy'){const l=shareLink();try{await navigator.clipboard.writeText(l)}catch(_){const i=$('#shLink');i.select();document.execCommand('copy')}toast('Link copied — paste it anywhere')}
+ if(a.dataset.act==='shnative'){const l=shareLink();if(navigator.share){navigator.share({title:shareDraft().title,text:'My trading results',url:l}).catch(()=>{})}else{try{await navigator.clipboard.writeText(l)}catch(_){}toast('Link copied')}}
+ if(a.dataset.act==='shopen')window.open(shareLink(),'_blank');
+});
+
 /* ============ boot ============ */
 (async()=>{
+ if(location.hash.startsWith('#s=')){showPublic();return}
  try{await DB.open();S=await DB.get('kv','state')}catch(e){console.error(e)}
  if(!S){S=structuredClone(DEFAULT);try{await save()}catch(e){}}
  S={...structuredClone(DEFAULT),...S,settings:{...DEFAULT.settings,...S.settings}};
