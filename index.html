@@ -361,6 +361,40 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 .rule-ed{display:flex;gap:6px;margin-bottom:6px}
 .rule-ed input{flex:1}
 .hide-m{display:none}@media(min-width:960px){.hide-m{display:block}}
+
+/* login */
+body.locked .app,body.locked .tabbar{display:none!important}
+#login{display:none}
+body.locked #login{display:grid}
+.login{position:relative;z-index:1;min-height:100vh;grid-template-columns:1fr}
+@media(min-width:960px){.login{grid-template-columns:1.1fr 1fr}}
+.login-art{display:none;position:relative;overflow:hidden;border-right:1px solid var(--line);padding:48px;flex-direction:column;justify-content:space-between}
+@media(min-width:960px){.login-art{display:flex}}
+.login-art blockquote{font-family:var(--serif);font-size:clamp(44px,4.6vw,72px);line-height:.98;letter-spacing:-.02em;max-width:620px}
+.login-art blockquote em{color:var(--win)}
+.login-art .tape{font-family:var(--mono);font-size:13px;color:var(--mute);line-height:2.1}
+.login-art .tape b{color:var(--ink);font-weight:500;display:inline-block;width:92px}
+.login-art svg.spark{position:absolute;right:-40px;bottom:120px;width:70%;opacity:.5}
+.login-side{display:flex;align-items:center;justify-content:center;padding:28px 20px calc(28px + var(--safe-b))}
+.login-card{width:min(400px,100%)}
+.login-card .brand{padding:0;margin-bottom:34px}
+.login-card h1{font-family:var(--serif);font-weight:400;font-size:46px;line-height:1;letter-spacing:-.02em;margin-bottom:8px}
+.login-card h1 em{color:var(--win)}
+.login-card .sub{color:var(--mute);font-size:14px;line-height:1.55;margin-bottom:24px}
+.login-card form{display:grid;gap:12px}
+.login-card .btn.primary{width:100%;padding:14px;font-size:15px;margin-top:4px}
+.pw-wrap{position:relative}
+.pw-wrap button{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--mute);padding:6px}
+.remember{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);cursor:pointer}
+.remember input{accent-color:var(--win);width:17px;height:17px}
+.login-err{color:var(--loss);font-size:13px;min-height:18px}
+.login-foot{margin-top:26px;font-size:12px;color:var(--dim);line-height:1.6;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.login-foot button{color:var(--mute);text-decoration:underline;font-size:12px}
+.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.side-user{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--panel)}
+.side-user .av{width:30px;height:30px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:17px;color:var(--win);border:1px solid var(--line2)}
+.side-user span{flex:1;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fade-in{animation:fi .35s ease-out}
 @keyframes fi{from{opacity:0;transform:translateY(6px)}}
 </style>
@@ -377,6 +411,7 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
   <main id="view"></main>
 </div>
 <nav class="tabbar" id="tabbar"></nav>
+<div id="login" class="login"></div>
 
 <div class="sheet-wrap" id="sheetWrap"><div class="sheet-bg" data-act="close"></div><div class="sheet" id="sheet"></div></div>
 <div class="lb" id="lb"><img alt=""></div>
@@ -488,7 +523,7 @@ function navHtml(){
  const tb=[['dash','Home'],['journal','Journal'],['new','Log'],['playbook','Playbook'],['tools','Tools']];
  $('#tabbar').innerHTML=tb.map(([k,l])=>k==='new'?`<button class="tb-add" data-act="new">${IC.plus}${l}</button>`:`<button class="${route===k||(k==='tools'&&route==='settings')?'on':''}" data-go="${k}">${IC[k]}${l}</button>`).join('');
  const b=balanceNow(),st=+S.settings.startBalance||0;
- $('#sideFoot').innerHTML=`Account balance<b class="${cls(b-st)}">${money(b,false)}</b><span>${sgn(b-st)}${pct(st?Math.abs((b-st)/st*100):0)} since start</span>`;
+ $('#sideFoot').innerHTML=`Account balance<b class="${cls(b-st)}">${money(b,false)}</b><span>${sgn(b-st)}${pct(st?Math.abs((b-st)/st*100):0)} since start</span>`+(AUTH?`<div class="side-user"><div class="av">${esc((AUTH.user||'?')[0])}</div><span>${esc(AUTH.user)}</span><button class="btn sm" data-act="logout">Log out</button></div>`:'');
 }
 function render(){navHtml();const v=$('#view');v.innerHTML=({dash:viewDash,journal:viewJournal,playbook:viewPlaybook,tools:viewTools,settings:viewSettings}[route]||viewDash)();v.firstElementChild&&v.firstElementChild.classList.add('fade-in');hydrateThumbs()}
 
@@ -745,6 +780,13 @@ function viewSettings(){
    <div class="set-row" style="margin-top:14px"><button class="btn primary" data-act="export">Export backup</button><button class="btn" data-act="import">Import backup</button><button class="btn" data-act="csv">Export CSV</button></div>
    <p class="muted" style="margin-top:12px;font-size:12px">${S.trades.length} trades · ${S.trades.reduce((a,t)=>a+(t.shots||[]).length,0)} screenshots${x.lastBackup?' · last backup '+fmtDate(x.lastBackup):''}</p>
   </div>
+  <div class="card"><h3>Login &amp; security<button class="btn sm danger" data-act="logout">Log out</button></h3>
+   <form id="pwf" class="f-grid" onsubmit="return false">
+    <label class="fld f-full"><span>Username</span><input name="user" autocomplete="username" value="${esc(AUTH?.user||'')}"></label>
+    <label class="fld"><span>Current password</span><input name="cur" type="password" autocomplete="current-password"></label>
+    <label class="fld"><span>New password</span><input name="nw" type="password" autocomplete="new-password"></label>
+    <div class="f-full"><button type="button" class="btn" data-act="changepw">Update login</button></div>
+   </form></div>
   <div class="card"><h3>Data</h3>
    <div class="set-row">${S.trades.some(t=>t.demo)?`<button class="btn" data-act="cleardemo">Remove demo trades</button>`:`<button class="btn" data-act="demo">Load demo trades</button>`}<button class="btn danger" data-act="wipe">Erase everything</button></div>
    <p class="muted" style="margin-top:12px;font-size:12px">Tip: on your phone, use “Add to Home Screen” to install Edge Ledger like an app.</p>
@@ -1006,10 +1048,77 @@ document.addEventListener('dragleave',e=>{const d=e.target.closest('#drop');if(d
 document.addEventListener('drop',e=>{const d=e.target.closest('#drop');if(d){e.preventDefault();d.classList.remove('over');addFiles([...e.dataTransfer.files])}});
 document.addEventListener('paste',e=>{if(!$('#tf'))return;const fs=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith('image/')).map(i=>i.getAsFile());if(fs.length){e.preventDefault();addFiles(fs);toast('Screenshot pasted')}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#lb').classList.contains('open'))$('#lb').classList.remove('open');else if($('#sheetWrap').classList.contains('open'))closeSheet()}
- if((e.key==='n'||e.key==='N')&&!e.metaKey&&!e.ctrlKey&&!$('#sheetWrap').classList.contains('open')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();tradeSheet()}});
+ if((e.key==='n'||e.key==='N')&&!document.body.classList.contains('locked')&&!e.metaKey&&!e.ctrlKey&&!$('#sheetWrap').classList.contains('open')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();tradeSheet()}});
 function lb(src){if(!src)return;$('#lb img').src=src;$('#lb').classList.add('open')}
 $('#lb').addEventListener('click',()=>$('#lb').classList.remove('open'));
 window.addEventListener('hashchange',()=>{const r=location.hash.slice(1);if(r&&r!==route&&ROUTES.some(x=>x[0]===r)){closeSheet();route=r;render()}});
+
+
+/* ============ login ============ */
+let AUTH=null;const SESS='el-session';
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hashPw(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:150000,hash:'SHA-256'},k,256))}
+const token=()=>AUTH?AUTH.hash.slice(0,24):null;
+const isAuthed=()=>!!AUTH&&(sessionStorage.getItem(SESS)===token()||localStorage.getItem(SESS)===token());
+function setSession(remember){sessionStorage.setItem(SESS,token());if(remember)localStorage.setItem(SESS,token());else localStorage.removeItem(SESS)}
+function logout(){sessionStorage.removeItem(SESS);localStorage.removeItem(SESS);closeSheet();showLogin();toast('Logged out')}
+function showLogin(){
+ const create=!AUTH;document.body.classList.add('locked');window.scrollTo(0,0);
+ $('#login').innerHTML=`<div class="login-art">
+  <div class="brand"><div class="logo">e</div><div><b>Edge Ledger</b><small>Trading journal</small></div></div>
+  <svg class="spark" viewBox="0 0 400 160" fill="none"><path d="M0 140 L40 120 L70 128 L110 96 L150 104 L190 70 L230 82 L270 48 L310 58 L350 22 L400 10" stroke="#c8f53c" stroke-width="2"/><path d="M0 140 L40 120 L70 128 L110 96 L150 104 L190 70 L230 82 L270 48 L310 58 L350 22 L400 10 L400 160 L0 160Z" fill="url(#lg)"/><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8f53c" stop-opacity=".25"/><stop offset="1" stop-color="#c8f53c" stop-opacity="0"/></linearGradient></defs></svg>
+  <blockquote>Protect the <em>downside.</em><br>The upside takes care of itself.</blockquote>
+  <div class="tape"><div><b>RISK</b>1% per trade, every trade</div><div><b>STOP</b>defined before entry</div><div><b>REVIEW</b>every trade, win or lose</div></div>
+ </div>
+ <div class="login-side"><div class="login-card">
+  <div class="brand"><div class="logo">e</div><div><b>Edge Ledger</b><small>Trading journal</small></div></div>
+  <h1>${create?'Create your <em>login</em>.':`Welcome back${AUTH.user?', <em>'+esc(AUTH.user)+'</em>':''}.`}</h1>
+  <div class="sub">${create?'Set a username and password to lock your journal on this device.':'Log in to open your trading journal.'}</div>
+  <form id="loginForm" autocomplete="on">
+   <label class="fld"><span>Username</span><input name="user" autocomplete="username" required value="${create?'':esc(AUTH.user)}" placeholder="your name"></label>
+   <label class="fld"><span>Password</span><div class="pw-wrap"><input name="pw" type="password" autocomplete="${create?'new-password':'current-password'}" required minlength="4" placeholder="${create?'At least 4 characters':'••••••••'}"><button type="button" data-pwtoggle>SHOW</button></div></label>
+   ${create?`<label class="fld"><span>Confirm password</span><input name="pw2" type="password" autocomplete="new-password" required placeholder="Type it again"></label>`:''}
+   <label class="remember"><input type="checkbox" name="remember" checked>Keep me logged in on this device</label>
+   <div class="login-err" id="loginErr"></div>
+   <button class="btn primary" type="submit">${create?'Create login &amp; enter':'Log in'}</button>
+  </form>
+  <div class="login-foot"><span>🔒 Your trades stay on this device.</span>${create?'':'<button type="button" data-act="forgot">Forgot password?</button>'}</div>
+ </div></div>`;
+ setTimeout(()=>{const f=$('#loginForm');(create||!AUTH.user?f.user:f.pw).focus()},50);
+}
+async function submitLogin(f){
+ const err=$('#loginErr'),user=f.user.value.trim(),pw=f.pw.value,remember=f.remember.checked,fail=m=>{err.textContent=m;f.closest('.login-card').classList.remove('shake');void f.offsetWidth;f.closest('.login-card').classList.add('shake')};
+ if(!user)return fail('Enter a username');
+ if(!AUTH){
+  if(pw.length<4)return fail('Password must be at least 4 characters');
+  if(pw!==f.pw2.value)return fail('Passwords do not match');
+  const salt=uid()+uid();AUTH={user,salt,hash:await hashPw(pw,salt)};await DB.put('kv','auth',AUTH);
+  if(!S.settings.name||S.settings.name==='Trader'){S.settings.name=user;await save()}
+ }else{
+  const h=await hashPw(pw,AUTH.salt);
+  if(user.toLowerCase()!==AUTH.user.toLowerCase()||h!==AUTH.hash)return fail('Wrong username or password');
+ }
+ setSession(remember);startApp();toast(`Welcome, ${user}`);
+}
+async function changePassword(){
+ const f=$('#pwf'),cur=f.cur.value,nw=f.nw.value;
+ if(AUTH&&await hashPw(cur,AUTH.salt)!==AUTH.hash){toast('Current password is wrong');return}
+ if(nw.length<4){toast('New password: at least 4 characters');return}
+ const salt=uid()+uid();AUTH={user:f.user.value.trim()||AUTH.user,salt,hash:await hashPw(nw,salt)};await DB.put('kv','auth',AUTH);
+ setSession(!!localStorage.getItem(SESS)||true);render();toast('Login updated');
+}
+function startApp(){document.body.classList.remove('locked');$('#login').innerHTML='';render();if(route==='tools')updTools()}
+document.addEventListener('submit',e=>{if(e.target.id==='loginForm'){e.preventDefault();submitLogin(e.target)}});
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-pwtoggle]');if(t){const i=t.previousElementSibling;i.type=i.type==='password'?'text':'password';t.textContent=i.type==='password'?'SHOW':'HIDE';return}
+ if(e.target.closest('[data-act="forgot"]')){
+  if(!confirm('Your password cannot be recovered — it is stored only on this device.\n\nTo reset, ALL journal data on this device will be erased (restore it later from a backup file if you have one). Continue?'))return;
+  if(!confirm('Erase all trades and screenshots on this device and reset the login?'))return;
+  await DB.clear('shots');await DB.del('kv','auth');S=structuredClone(DEFAULT);await save();AUTH=null;sessionStorage.removeItem(SESS);localStorage.removeItem(SESS);showLogin();toast('Login reset — create a new one');
+ }
+ if(e.target.closest('[data-act="logout"]'))logout();
+ if(e.target.closest('[data-act="changepw"]'))changePassword();
+});
 
 /* ============ boot ============ */
 (async()=>{
@@ -1017,9 +1126,10 @@ window.addEventListener('hashchange',()=>{const r=location.hash.slice(1);if(r&&r
  if(!S){S=structuredClone(DEFAULT);try{await save()}catch(e){}}
  S={...structuredClone(DEFAULT),...S,settings:{...DEFAULT.settings,...S.settings}};
  const r=location.hash.slice(1);if(ROUTES.some(x=>x[0]===r))route=r;
- render();
+ try{AUTH=await DB.get('kv','auth')||null}catch(e){}
+ if(isAuthed())render();else showLogin();
  const mo=new MutationObserver(()=>{if(route==='tools')updTools()});mo.observe($('#view'),{childList:true});
- if(route==='tools')updTools();
+ if(route==='tools'&&isAuthed())updTools();
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 })();
 </script>
