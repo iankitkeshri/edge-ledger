@@ -629,6 +629,7 @@ function stats(list){
   pf:sumL?sumW/Math.abs(sumL):(sumW>0?Infinity:null),avgW:wins?sumW/wins:null,avgL:losses?sumL/losses:null,
   expect:n?net/n:null,avgR:Rn?Rs/Rn:null,totalR:Rn?Rs:null,maxDD,maxDDp,curve,balance:bal,streak:cur,maxW,maxL,best,worst};
 }
+const riskPctAt=bal=>+S.settings.riskUsd>0&&bal>0?S.settings.riskUsd/bal*100:(+S.settings.riskPct||0);
 const balanceNow=()=>(+S.settings.startBalance||0)+stats(S.trades).net;
 const stratOf=id=>S.strategies.find(s=>s.id===id);
 function followedPlan(t){const st=stratOf(t.strategyId);const need=st?st.rules.length:0;return (t.mistakes||[]).length===0&&(t.rules||[]).length>=need}
@@ -665,7 +666,7 @@ function viewDash(){
   <div class="card hero-main">
    <div class="eyebrow">Net profit &amp; loss</div>
    <div class="big ${cls(s.net)}">${sgn(s.net)}${S.settings.cur}${fmt(Math.abs(s.net))}<small>${sgn(s.net)}${pct(st?Math.abs(s.net/st*100):null)}</small></div>
-   <div class="hero-meta"><span>Balance <b>${money(s.balance,false)}</b></span><span>Total <b class="${cls(s.totalR)}">${rfmt(s.totalR)}</b></span><span>Max drawdown <b class="neg">${s.maxDD?'−'+S.settings.cur+fmt(s.maxDD):'—'}</b> <span style="opacity:.7">${s.maxDD?pct(s.maxDDp):''}</span></span></div>
+   <div class="hero-meta"><span>Balance <b>${money(s.balance,false)}</b></span><span class="rchip c-${s.totalR<0?'l':'w'}" style="margin:0;font-size:15px;padding:3px 10px">${rfmt(s.totalR)} total</span><span>Max drawdown <b class="neg">${s.maxDD?'−'+S.settings.cur+fmt(s.maxDD):'—'}</b> <span style="opacity:.7">${s.maxDD?pct(s.maxDDp):''}</span></span></div>
    <div class="curve">${curveSvg(s.curve)}</div>
   </div>
   ${guardCard()}
@@ -722,14 +723,14 @@ function guardCard(){
  const lim=+S.settings.dailyLoss||0,max=+S.settings.maxTrades||0,used=lim&&pnl<0?Math.min(100,-pnl/lim*100):0;
  const stop=(lim&&pnl<=-lim)||(max&&today.length>=max);
  const state=stop?(lim&&pnl<=-lim?'Daily loss limit hit. Close the charts.':'Max trades reached. You are done for today.'):used>=60?'Careful — most of today’s risk budget is used.':today.length?'Within your limits. Stay patient.':'Fresh day. Wait for your A+ setup.';
- const perTrade=balanceNow()*(+S.settings.riskPct||0)/100;
+ const rpNow=riskPctAt(balanceNow()),perTrade=balanceNow()*rpNow/100;
  return `<div class="card guard ${stop?'stop':''}"><h3>Risk guard · today<span class="h3r ${cls(pnl)} mono">${today.length?money(pnl):''}</span></h3>
  <div class="state">${state}</div>
  <div class="meter ${used>=100?'bad':used>=60?'warn':''}"><i style="width:${used}%"></i></div>
  <div class="guard-row"><span>Loss used <b>${S.settings.cur}${fmt(pnl<0?-pnl:0)}</b></span><span>Limit <b>${S.settings.cur}${fmt(lim)}</b></span></div>
  <div class="eyebrow" style="margin-bottom:8px">Trades ${today.length} / ${max||'∞'}</div>
  <div class="dots">${Array.from({length:Math.max(max,today.length)},(_,i)=>{const c=cs[i];return `<span class="${!c?'':!c.closed?'o':c.pnl>0?'w':c.pnl<0?'l':'b'}"></span>`}).join('')}</div>
- <div class="guard-row" style="margin:16px 0 0"><span>Max risk / trade (${fmt(S.settings.riskPct,1)}%)</span><b>${S.settings.cur}${fmt(perTrade)}</b></div></div>`;
+ <div class="guard-row" style="margin:16px 0 0"><span>Max risk / trade (${fmt(rpNow,2)}%)</span><b>${S.settings.cur}${fmt(perTrade)}</b></div></div>`;
 }
 function howCard(){return `<div class="card"><h3>How it works</h3><ol class="muted" style="padding-left:18px;line-height:1.9">
  <li>Set your starting balance &amp; risk rules in <b>Settings</b>.</li><li>Use <b>Risk tools</b> to size your position before you enter.</li>
@@ -749,17 +750,17 @@ function leaderCard(){
 }
 function calendarCard(){
  const base=calMonth||new Date(),y=base.getFullYear(),m=base.getMonth();
- const days={};S.trades.forEach(t=>{const c=calc(t);if(!c.closed)return;const k=dayKey(t.date);days[k]=days[k]||{p:0,n:0};days[k].p+=c.pnl;days[k].n++});
+ const days={};S.trades.forEach(t=>{const c=calc(t);if(!c.closed)return;const k=dayKey(t.date);days[k]=days[k]||{p:0,n:0,r:0};days[k].p+=c.pnl;days[k].r+=c.R||0;days[k].n++});
  const first=new Date(y,m,1),off=(first.getDay()+6)%7,dim=new Date(y,m+1,0).getDate();
  const keys=[];for(let d=1;d<=dim;d++)keys.push(`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`);
  const mx=Math.max(1,...keys.map(k=>days[k]?Math.abs(days[k].p):0));
- let tot=0,green=0,red=0;keys.forEach(k=>{if(days[k]){tot+=days[k].p;days[k].p>0?green++:days[k].p<0&&red++}});
+ let tot=0,totR=0,green=0,red=0;keys.forEach(k=>{if(days[k]){tot+=days[k].p;totR+=days[k].r;days[k].p>0?green++:days[k].p<0&&red++}});
  const tk=todayKey();
  const cells=Array.from({length:off},()=>'<div class="d x"></div>').join('')+keys.map((k,i)=>{const d=days[k];let st='';if(d){const a=.12+Math.abs(d.p)/mx*.55;st=`background:${d.p>=0?`rgba(200,245,60,${a})`:`rgba(255,106,85,${a})`};color:${a>.4?'#0a0c0f':'var(--ink)'}`}
-  return `<div class="d ${k===tk?'today':''}" style="${st}" ${d?`data-day="${k}"`:''}><span>${i+1}</span>${d?`<span class="p">${moneyShort(d.p)}</span>`:''}</div>`}).join('');
+  return `<div class="d ${k===tk?'today':''}" style="${st}" ${d?`data-day="${k}"`:''}><span>${i+1}</span>${d?`<span class="p">${moneyShort(d.p)}</span><span class="p">${sgn(d.r)+fmt(Math.abs(d.r),1)}R</span>`:''}</div>`}).join('');
  return `<div class="card"><div class="cal-head"><b>${first.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</b><div style="display:flex;gap:6px"><button class="icon-btn" data-cal="-1">${IC.left}</button><button class="icon-btn" data-cal="1">${IC.right}</button></div></div>
  <div class="cal">${['M','T','W','T','F','S','S'].map(d=>`<div class="dow">${d}</div>`).join('')}${cells}</div>
- <div class="cal-foot"><span>${green} green · ${red} red days</span><span>Month <b class="${cls(tot)}">${money(tot)}</b></span></div></div>`;
+ <div class="cal-foot"><span>${green} green · ${red} red days</span><span>Month <b class="${cls(tot)}">${money(tot)} · ${rfmt(totR)}</b></span></div></div>`;
 }
 function disciplineCard(s){
  const cl=s.rows;const f=cl.filter(x=>followedPlan(x.t)),b=cl.filter(x=>!followedPlan(x.t));
@@ -816,7 +817,7 @@ function viewJournal(){
   <select id="fd"><option value="">Long &amp; short</option><option value="long" ${filt.side==='long'?'selected':''}>Long</option><option value="short" ${filt.side==='short'?'selected':''}>Short</option></select>
   ${(()=>{const tg=[...new Set(S.trades.flatMap(t=>t.tags||[]))];return tg.length?`<select id="ft"><option value="">All tags</option>${tg.map(x=>`<option value="${esc(x)}" ${filt.tag===x?'selected':''}>#${esc(x)}</option>`).join('')}</select>`:''})()}
  </div>
- ${list.length?Object.entries(groups).map(([d,ts])=>{const p=ts.map(calc).filter(c=>c.closed).reduce((a,c)=>a+c.pnl,0);return `<div class="day-sep"><span>${fmtDate(d+'T12:00')}</span><b class="${cls(p)}">${money(p)}</b></div><div class="tlist">${ts.map(tradeRow).join('')}</div>`}).join('')
+ ${list.length?Object.entries(groups).map(([d,ts])=>{const cc=ts.map(calc).filter(c=>c.closed),p=cc.reduce((a,c)=>a+c.pnl,0),rr=cc.reduce((a,c)=>a+(c.R||0),0);return `<div class="day-sep"><span>${fmtDate(d+'T12:00')}</span><b class="${cls(p)}">${cc.length?money(p)+' · '+rfmt(rr):'open'}</b></div><div class="tlist">${ts.map(tradeRow).join('')}</div>`}).join('')
   :`<div class="empty"><h2>No trades ${S.trades.length?'match':'yet'}.</h2><p>${S.trades.length?'Try clearing a filter.':'Log a trade to start building your record.'}</p><div class="row"><button class="btn primary" data-act="new">${IC.plus}Log a trade</button></div></div>`}
  </div>`;
 }
@@ -860,7 +861,7 @@ function viewTools(){
   <div class="card"><h3>Position size calculator</h3>
    <form id="pc" class="f-grid">
     <label class="fld"><span>Account ${S.settings.cur}</span><input class="num" name="bal" inputmode="decimal" value="${fmt(bal,2).replace(/,/g,'')}"></label>
-    <label class="fld"><span>Risk %</span><input class="num" name="rp" inputmode="decimal" value="${S.settings.riskPct}"></label>
+    <label class="fld"><span>Risk %</span><input class="num" name="rp" inputmode="decimal" value="${+riskPctAt(bal).toFixed(5)}"></label>
     <label class="fld"><span>Entry price</span><input class="num" name="en" inputmode="decimal" placeholder="0.00"></label>
     <label class="fld"><span>Stop loss</span><input class="num" name="sl" inputmode="decimal" placeholder="0.00"></label>
     <label class="fld"><span>Target <em>(optional)</em></span><input class="num" name="tp" inputmode="decimal" placeholder="0.00"></label>
@@ -903,6 +904,7 @@ function viewSettings(){
     <label class="fld"><span>Currency symbol</span><input name="cur" value="${esc(x.cur)}" maxlength="4"></label>
     <label class="fld"><span>Starting balance</span><input class="num" name="startBalance" inputmode="decimal" value="${x.startBalance}"></label>
     <label class="fld"><span>Risk per trade %</span><input class="num" name="riskPct" inputmode="decimal" value="${x.riskPct}"></label>
+    <label class="fld"><span>Fixed risk per trade ${esc(x.cur)} <em>(used instead of %)</em></span><input class="num" name="riskUsd" inputmode="decimal" value="${x.riskUsd||''}" placeholder="empty = use %"></label>
     <label class="fld"><span>Daily loss limit ${esc(x.cur)}</span><input class="num" name="dailyLoss" inputmode="decimal" value="${x.dailyLoss}"></label>
     <label class="fld"><span>Max trades / day</span><input class="num" name="maxTrades" inputmode="numeric" value="${x.maxTrades}"></label>
     <div class="f-full"><button type="button" class="btn primary" data-act="saveset">Save settings</button></div>
@@ -1012,12 +1014,12 @@ function renderShots(){
 }
 function updCalc(){
  if(!draft||!$('#tf'))return;
- const t=readForm(),c=calc(t),bal=balanceNow()-(draft.t.id?(calc(draft.t).pnl||0):0),rp=c.risk&&bal>0?c.risk/bal*100:null,maxRp=+S.settings.riskPct||0;
+ const t=readForm(),c=calc(t),bal=balanceNow()-(draft.t.id?(calc(draft.t).pnl||0):0),rp=c.risk&&bal>0?c.risk/bal*100:null,maxRp=riskPctAt(bal);
  const cur=S.settings.cur;
  let warn='';
  if(c.entry!=null&&c.sl==null&&num(t.riskManual)==null)warn=`<div class="warn bad">No stop loss. Without a stop there is no defined risk — this is how small accounts blow up.</div>`;
  else if(c.entry!=null&&c.sl!=null&&((t.side==='long'&&c.sl>=c.entry)||(t.side==='short'&&c.sl<=c.entry)))warn=`<div class="warn bad">Stop is on the wrong side of entry for a ${t.side}.</div>`;
- else if(rp!=null&&maxRp&&rp>maxRp*1.05)warn=`<div class="warn">Risk is ${fmt(rp,2)}% of your account — above your ${fmt(maxRp,1)}% rule. Size down to ~${smartNum(+(bal*maxRp/100/(c.stopDist||1)).toPrecision(4))} units.</div>`;
+ else if(rp!=null&&maxRp&&rp>maxRp*1.05)warn=`<div class="warn">Risk is ${fmt(rp,2)}% of your account — above your ${cur}${fmt(bal*maxRp/100,0)} (${fmt(maxRp,2)}%) rule. Size down to ~${smartNum(+(bal*maxRp/100/(c.stopDist||1)).toPrecision(4))} units.</div>`;
  const recQty=c.stopDist?bal*maxRp/100/c.stopDist:null;
  $('#calcBox').innerHTML=`<div class="eyebrow">${c.closed?'Result':'Live preview'}</div>
  <div class="pnl ${c.closed?cls(c.pnl):'flat'}">${c.closed?sgn(c.pnl)+cur+fmt(Math.abs(c.pnl)):'—'}</div>
@@ -1031,7 +1033,7 @@ function updCalc(){
   <div>Max reached (MFE)<b class="pos">${c.mfeR!=null?rfmt(c.mfeR)+(c.mfeUsd!=null?' · '+money(c.mfeUsd):''):'—'}</b></div>
   <div>Max heat (MAE)<b class="neg">${c.maeR!=null?rfmt(c.maeR):'—'}</b></div>
   <div>Left on the table<b>${c.leftOnTable!=null?cur+fmt(c.leftOnTable):'—'}</b></div>
-  <div>Size for ${fmt(maxRp,1)}% risk<b>${recQty!=null?smartNum(+recQty.toPrecision(5)):'—'}</b></div>
+  <div>Size for ${cur}${fmt(bal*maxRp/100,0)} risk<b>${recQty!=null?smartNum(+recQty.toPrecision(5)):'—'}</b></div>
   ${c.fees?`<div>Fees<b>${cur}${fmt(c.fees)}</b></div>`:''}
  </div>${warn}${ladder(c)}`;
  $('#footCalc').innerHTML=c.closed?`<b class="${cls(c.pnl)}">${money(c.pnl)}</b><small>${rfmt(c.R)}</small>`:c.risk!=null?`<b class="neg">−${cur}${fmt(c.risk)}</b><small>risk ${pct(rp,2)}</small>`:'';
@@ -1096,6 +1098,16 @@ async function exportBackup(){
 }
 async function importBackup(file){
  try{const j=JSON.parse(await file.text());if(!j.state||!Array.isArray(j.state.trades))throw 0;
+  if(j.merge){
+   const st=j.state.settings||{},demo=S.trades.filter(t=>t.demo).length,have=new Set(S.trades.map(t=>t.id)),fresh=j.state.trades.filter(t=>!have.has(t.id)).length;
+   if(!confirm(`Add ${fresh} new trades${j.state.trades.length-fresh?` and update ${j.state.trades.length-fresh}`:''}? Your own trades are kept.${demo?`\n\n${demo} demo trades will be removed.`:''}${st.startBalance?`\n\nAccount settings will change to: balance ${S.settings.cur}${fmt(st.startBalance,0)}, risk ${st.riskUsd?S.settings.cur+st.riskUsd:st.riskPct+'%'} per trade, daily loss limit ${S.settings.cur}${fmt(st.dailyLoss,0)}.`:''}`))return;
+   for(const [k,v] of Object.entries(j.shots||{})){await DB.put('shots',k,v);shotCache.delete(k)}
+   const inc=new Set(j.state.trades.map(t=>t.id));
+   S.trades=S.trades.filter(t=>!t.demo&&!inc.has(t.id)).concat(j.state.trades);
+   (j.state.strategies||[]).forEach(x=>{if(!stratOf(x.id))S.strategies.push(x)});
+   Object.assign(S.settings,st);delete S.share;
+   await save();render();toast(`${j.state.trades.length} trades imported`);return;
+  }
   if(!confirm(`Replace current data with backup (${j.state.trades.length} trades)?`))return;
   await DB.clear('shots');shotCache.clear();for(const [k,v] of Object.entries(j.shots||{}))await DB.put('shots',k,v);
   S={...structuredClone(DEFAULT),...j.state,settings:{...DEFAULT.settings,...j.state.settings}};await save();render();toast('Backup restored');
@@ -1155,7 +1167,7 @@ document.addEventListener('click',async e=>{
   case 'newstrat':strategySheet();break;
   case 'addrule':$('#rulesEd').insertAdjacentHTML('beforeend',ruleEd(''));$$('#rulesEd input').pop().focus();break;
   case 'rmrule':el.closest('.rule-ed').remove();break;
-  case 'saveset':{const f=$('#setf');S.settings={...S.settings,name:f.name.value.trim()||'Trader',cur:f.cur.value.trim()||'$',startBalance:num(f.startBalance.value)??0,riskPct:num(f.riskPct.value)??1,dailyLoss:num(f.dailyLoss.value)??0,maxTrades:Math.round(num(f.maxTrades.value)??0)};await save();render();toast('Settings saved');break}
+  case 'saveset':{const f=$('#setf');S.settings={...S.settings,name:f.name.value.trim()||'Trader',cur:f.cur.value.trim()||'$',startBalance:num(f.startBalance.value)??0,riskPct:num(f.riskPct.value)??1,riskUsd:num(f.riskUsd.value)||0,dailyLoss:num(f.dailyLoss.value)??0,maxTrades:Math.round(num(f.maxTrades.value)??0)};await save();render();toast('Settings saved');break}
   case 'addmis':{const v=$('#newMis').value.trim();if(v&&!S.mistakes.includes(v)){S.mistakes.push(v);await save();render()}break}
   case 'export':exportBackup();break;
   case 'import':$('#importFile').click();break;
